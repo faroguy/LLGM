@@ -560,7 +560,7 @@ class Hub:
         self.require_host(user_id)
         systems = [s for s in table.list_systems() if self.settings.allows(s)]
         if system not in systems:
-            raise Refused(f"Unknown system. Available: {', '.join(systems)}.")
+            raise Refused(f"Unknown system. Available: {plugins.titles(systems)}.")
         adventures = dict(table.list_adventures(system))
         if adventure not in adventures:
             raise Refused(f"Unknown adventure. Available: {', '.join(adventures)}.")
@@ -590,7 +590,7 @@ class Hub:
             word = library.noun(spec["system"])
             own = (f"\n{', '.join(self.placeholders(game))} {'are seats' if len(self.placeholders(game)) > 1 else 'is a seat'} "
                    f"for your own {word}: `/seat claim` and pick one of yours. No {word} yet? "
-                   f"`/character new system:{spec['system']}` makes one in your DMs.")
+                   f"`/character new` and pick {library.game_name(spec['system'])}: it makes one in your DMs.")
         await game.post(f"**{spec['title']}**\nParty: {', '.join(spec['party'])}\n"
                         "Take a seat with `/seat claim`. Unclaimed seats are played by the AI. "
                         f"The host starts the game with `/game start`.{own}")
@@ -605,7 +605,7 @@ class Hub:
         if waiting:
             word = library.noun(game.data["system"])
             raise Refused(f"Still waiting for {', '.join(mention(u) for u, _ in waiting)} to pick a {word} "
-                          f"(`/character new system:{game.data['system']}` makes one). To go without them, "
+                          f"(`/character new`, then {library.game_name(game.data['system'])}, makes one). To go without them, "
                           "`/seat kick` them.")
         game.status = "running"
         await game.start()
@@ -637,7 +637,8 @@ class Hub:
         return None
 
     def how_to_make(self, system):
-        return (f"Make one with `/character new system:{system}` (anywhere in the server; it carries on in your DMs), "
+        return (f"Make one with `/character new` and pick {library.game_name(system)} (anywhere in the server; it carries "
+                "on in your DMs), "
                 "then come back here and `/seat claim` it.")
 
     def claim_options(self, user_id, thread_id):
@@ -906,7 +907,7 @@ class Hub:
         """Only names from the list get through, so Discord input can't reach a file path."""
         known = self.character_systems()
         if system not in known:
-            raise Refused(f"Characters can be made for: {', '.join(known) or 'no game on this server yet'}.")
+            raise Refused(f"Characters can be made for: {plugins.titles(known) or 'no game on this server yet'}.")
         return system
 
     def making(self, user_id):
@@ -951,7 +952,7 @@ class Hub:
                              + (f" (in {game.data['title']})" if game else ""))
         if not lines:
             return ("You haven't made any characters yet. `/character new` makes one, for: "
-                    + ", ".join(self.character_systems()) + ".")
+                    + plugins.titles(self.character_systems()) + ".")
         return "\n".join(lines + ["`/character show` shows one in full."])
 
     def show_character(self, user_id, system, name):

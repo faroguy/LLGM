@@ -2,10 +2,11 @@
 
 A game that makes characters declares it in its engine:
 
-    CREATION = {"noun": "pilot", "seat": "Pilot", "game": "Skyward"}
+    CREATION = {"noun": "pilot", "seat": "Pilot"}
 
-with optional "module" (the creation module's name in the game's folder; default "creation") and "legacy_roster" (an
-older roster file in the saves folder that moves into the library the first time it's read). The creation module has
+with optional "module" (the creation module's name in the game's folder; default "creation"), "legacy_roster" (an
+older roster file in the saves folder that moves into the library the first time it's read) and "game" (the name
+shown to players, if not the engine's NAME). The creation module has
 `make(seat, human, taken)` (the whole creation, untimed for people) and `summary(sheet)`; the engine has
 `install(st, seat, sheet)` and `carry_forward(st)`, which returns {seat: the sheet as it stands after play} so results
 are saved back to the character.
@@ -38,7 +39,7 @@ def noun(system):
 
 
 def game_name(system):
-    return spec(system)["game"]
+    return spec(system).get("game") or plugins.title(system)
 
 
 def module(system):

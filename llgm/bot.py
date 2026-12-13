@@ -214,8 +214,9 @@ def add_commands(tree, client):
     seat = app_commands.Group(name="seat", description="Take or leave a character")
 
     async def system_names(_interaction, current):
-        return [app_commands.Choice(name=s, value=s) for s in bot_core.table.list_systems()
-                if hub().settings.allows(s) and current.lower() in s.lower()][:25]
+        games = [(s, bot_core.plugins.title(s)) for s in bot_core.table.list_systems() if hub().settings.allows(s)]
+        return [app_commands.Choice(name=title[:100], value=s) for s, title in sorted(games, key=lambda g: g[1].lower())
+                if current.lower() in s.lower() or current.lower() in title.lower()][:25]
 
     async def adventure_names(interaction, current):
         system = interaction.namespace.system
@@ -308,8 +309,9 @@ def add_commands(tree, client):
     character = app_commands.Group(name="character", description="Your own characters, for any game here")
 
     async def character_systems(_interaction, current):
-        return [app_commands.Choice(name=f"{bot_core.library.game_name(s)} ({s})", value=s) for s in hub().character_systems()
-                if current.lower() in s.lower() or current.lower() in bot_core.library.game_name(s).lower()][:25]
+        games = [(s, bot_core.library.game_name(s)) for s in hub().character_systems()]
+        return [app_commands.Choice(name=title[:100], value=s) for s, title in sorted(games, key=lambda g: g[1].lower())
+                if current.lower() in s.lower() or current.lower() in title.lower()][:25]
 
     async def my_characters(interaction, current):
         system = interaction.namespace.system

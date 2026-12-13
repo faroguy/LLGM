@@ -85,6 +85,19 @@ def module(name, part="engine"):
     return importlib.import_module(f"{prefix}{name}.{part}")
 
 
+def title(name):
+    """The game's full name as players see it: its engine's NAME (the folder name if it has none)."""
+    try:
+        return getattr(module(name), "NAME", None) or name
+    except UnknownGame:
+        return name
+
+
+def titles(names):
+    """A readable list of games by their full names."""
+    return ", ".join(title(n) for n in names)
+
+
 def defaults(name):
     """The game's own default settings, from defaults.json in its folder ({} if none). config.json's
     systems.<name> section is laid over these."""

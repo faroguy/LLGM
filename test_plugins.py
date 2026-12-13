@@ -18,7 +18,7 @@ def check(label, cond):
 
 ENGINE = '''NAME = "{title}"
 TAGS = ["test"]
-CREATION = {{"noun": "pilot", "seat": "Pilot", "game": "{title}"}}
+CREATION = {{"noun": "pilot", "seat": "Pilot"}}
 '''
 CREATION = '''from . import engine
 def make(seat, human, taken=()):
@@ -74,6 +74,11 @@ try:
     check("its relative imports work", library.make("llgm_test_skyward", "Pilot 1", False)["game"] == "Skyward")
     check("its creation declaration is read", library.supported("llgm_test_skyward")
           and library.noun("llgm_test_skyward") == "pilot" and library.is_placeholder("llgm_test_skyward", "Pilot 2"))
+    check("players see a game's full name, its NAME", plugins.title("llgm_test_deep") == "The Deep"
+          and plugins.titles(["llgm_test_skyward", "llgm_test_deep"]) == "Skyward, The Deep")
+    check("...in the character library too, unless CREATION names another",
+          library.game_name("llgm_test_skyward") == "Skyward")
+    check("an unknown game shows its folder name", plugins.title("nowhere") == "nowhere")
     check("its adventures are listed", table.list_adventures("llgm_test_deep") == [("first-flight", "First Flight")])
     try:
         plugins.folder("nowhere")
