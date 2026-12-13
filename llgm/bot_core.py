@@ -658,6 +658,7 @@ class Hub:
         word = library.spec(game.data["system"])["seat"]
         seat = next((f"{word} {n}" for n in range(1, 10) if f"{word} {n}" not in game.data["party"]), None)
         if seat:
+            game.data.setdefault("size", len(game.data["party"]))  # games made before sizes were kept
             game.data["party"].append(seat)
             game.data.setdefault("added", []).append(seat)
         return seat
