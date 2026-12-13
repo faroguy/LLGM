@@ -583,17 +583,23 @@ class Hub:
         return {"system": system, "adventure": adventure, "party": names, "title": adventures[adventure]}
 
     async def create_game(self, thread_id, spec):
-        game = self.games[thread_id] = Game(self, thread_id, {**spec, "seats": {}, "status": "setup"})
+        # The party is only a suggestion until the host starts: players may bring their own characters (a seat is
+        # added for them), and at the start unclaimed premade characters make way so the party keeps this size.
+        game = self.games[thread_id] = Game(self, thread_id, {**spec, "seats": {}, "status": "setup",
+                                                              "size": len(spec["party"])})
         self.save()
-        own = ""
-        if self.placeholders(game):
-            word = library.noun(spec["system"])
-            own = (f"\n{', '.join(self.placeholders(game))} {'are seats' if len(self.placeholders(game)) > 1 else 'is a seat'} "
-                   f"for your own {word}: `/seat claim` and pick one of yours. No {word} yet? "
-                   f"`/character new` and pick {library.game_name(spec['system'])}: it makes one in your DMs.")
+        own, system = "", spec["system"]
+        if library.supported(system):
+            word, make = library.noun(system), f"`/character new` and pick {library.game_name(system)}: it makes one in your DMs."
+            if self.placeholders(game):
+                own = (f"\n{', '.join(self.placeholders(game))} {'are seats' if len(self.placeholders(game)) > 1 else 'is a seat'} "
+                       f"for your own {word}: `/seat claim` and pick one of yours. No {word} yet? {make}")
+            else:
+                own = (f"\nBring your own {word} instead: `/seat claim` and pick one of yours, and they take a premade "
+                       f"{word}'s place. No {word} yet? {make}")
         await game.post(f"**{spec['title']}**\nParty: {', '.join(spec['party'])}\n"
-                        "Take a seat with `/seat claim`. Unclaimed seats are played by the AI. "
-                        f"The host starts the game with `/game start`.{own}")
+                        "Take a seat with `/seat claim`. Unclaimed seats are played by the AI. The party is settled when "
+                        f"the host starts the game with `/game start`.{own}")
         return game
 
     async def start_game(self, user_id, thread_id):
@@ -607,9 +613,23 @@ class Hub:
             raise Refused(f"Still waiting for {', '.join(mention(u) for u, _ in waiting)} to pick a {word} "
                           f"(`/character new`, then {library.game_name(game.data['system'])}, makes one). To go without them, "
                           "`/seat kick` them.")
+        self.settle_party(game)
         game.status = "running"
         await game.start()
-        return "Starting. The first round is on its way."
+        return f"Starting with {', '.join(game.data['party'])}. The first round is on its way."
+
+    def settle_party(self, game):
+        """At the start: every seat a player holds stays, and unclaimed premade characters are dropped, last first,
+        until the party is back to its suggested size (players' own characters take premade ones' places)."""
+        party, system = game.data["party"], game.data["system"]
+        size, held = game.data.get("size", len(party)), set(game.seats.values())
+        for name in reversed(list(party)):
+            if len(party) <= size:
+                break
+            if name not in held and not library.is_placeholder(system, name):
+                party.remove(name)
+        game.data.pop("added", None)
+        self.save()
 
     # --- players' own characters in a game (llgm/library.py)
     def roster_dir(self):
@@ -621,6 +641,26 @@ class Hub:
     def placeholders(self, game):
         """The party's seats for players' own characters ("Pilot 1", "Hero 2")."""
         return [s for s in game.data["party"] if library.is_placeholder(game.data["system"], s)]
+
+    def takes_own(self, game):
+        """Whether players can bring their own characters to this game: before the start, in any game that makes
+        characters; after it, only back to a seat their character already has."""
+        return library.supported(game.data["system"]) and (game.status == "setup" or bool(self.placeholders(game)))
+
+    def open_seat(self, game):
+        """A free seat for a player's own character. Before the start, one is added to the party if none is free
+        ("Hero 3"), and taken away again if its player leaves before the start."""
+        free = [s for s in self.placeholders(game) if game.user_of(s) is None]
+        if free:
+            return free[0]
+        if game.status != "setup":
+            return None
+        word = library.spec(game.data["system"])["seat"]
+        seat = next((f"{word} {n}" for n in range(1, 10) if f"{word} {n}" not in game.data["party"]), None)
+        if seat:
+            game.data["party"].append(seat)
+            game.data.setdefault("added", []).append(seat)
+        return seat
 
     def needs_character(self, game):
         """[(user id, seat)] for players holding a seat without having picked their character yet."""
@@ -647,7 +687,7 @@ class Hub:
         if not game:
             return []
         system, out = game.data["system"], []
-        if self.placeholders(game):
+        if self.takes_own(game):
             word = library.noun(system)
             own = self.own_characters(user_id, system)
             out += [(f"{n} (your {word})", n) for n in own]
@@ -660,7 +700,7 @@ class Hub:
     async def claim(self, user_id, thread_id, character):
         game = self.game_in(thread_id)
         system, held = game.data["system"], self.seat_of(game, user_id)
-        if self.placeholders(game):
+        if self.takes_own(game):
             own = self.own_characters(user_id, system)
             name = next((n for n in own if n.lower() == str(character).strip().lower()), None)
             if name:
@@ -669,7 +709,8 @@ class Hub:
                 if own:
                     raise Refused(f"Pick one of your {library.noun(system)}s: {', '.join(own)}. Or "
                                   + self.how_to_make(system)[0].lower() + self.how_to_make(system)[1:])
-                return await self.hold_for(game, user_id)
+                if character == "-" or character in self.placeholders(game):
+                    return await self.hold_for(game, user_id)  # "I don't have one yet": hold a seat while they make one
         if held:
             raise Refused(f"You already hold {held}. Use /seat release first.")
         return await self.seat(game, user_id, character)
@@ -690,12 +731,11 @@ class Hub:
             raise Refused(f"{name} is already in another game ({other.data['title']}). A {word} plays one game at a time.")
         seat = held if held in self.placeholders(game) else None
         if seat is None:
-            free = [s for s in self.placeholders(game) if game.user_of(s) is None]
-            if not free:
+            seat = self.open_seat(game)
+            if not seat:
                 raise Refused(f"Every seat for players' own {word}s is taken in this party.")
             if held:
                 await self.unseat(game, user_id)
-            seat = free[0]
             game.seats[str(user_id)] = seat
         chosen[seat] = {"owner": str(user_id), "name": name}
         self.save()
@@ -712,12 +752,12 @@ class Hub:
                           + self.how_to_make(system))
         if held in self.placeholders(game):
             raise Refused(f"You have a seat already; it's waiting for your {word}. " + self.how_to_make(system))
-        free = [s for s in self.placeholders(game) if game.user_of(s) is None]
-        if not free:
+        seat = self.open_seat(game)
+        if not seat:
             raise Refused(f"Every seat for players' own {word}s is taken in this party.")
         if held:
             await self.unseat(game, user_id)
-        game.seats[str(user_id)] = free[0]
+        game.seats[str(user_id)] = seat
         self.save()
         await game.send("seats", humans=list(game.seats.values()))
         return (f"You have a seat, but you don't have a {word} for {library.game_name(system)} yet. "
@@ -770,6 +810,9 @@ class Hub:
         if seat:
             if game.status == "setup":  # their character goes with them (once a game starts, it stays in it)
                 game.data.get("chosen", {}).pop(seat, None)
+                if seat in game.data.get("added", []):  # a seat added for them goes too
+                    game.data["added"].remove(seat)
+                    game.data["party"].remove(seat)
             self.save()
             await game.send("seats", humans=list(game.seats.values()))
             if seat in game.waiting():  # the round shouldn't wait for someone who left
