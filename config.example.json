@@ -1,0 +1,40 @@
+{
+  "_note": "Copy to config.json in your LLGM home folder (LLGM_HOME, else the project folder) and change what you need. Every key is optional; missing ones take the defaults in llgm/config.py. Keys starting with _ are comments.",
+
+  "system": "demo",
+  "_system_note": "The game played when none is chosen on the command line (python table.py --system <name>).",
+
+  "plugin_paths": ["plugins"],
+  "_plugin_paths_note": "Folders holding game plug-ins, searched in order; relative ones are taken from this file's folder. LLGM_PLUGIN_PATH is searched first.",
+
+  "ollama_url": "http://localhost:11434",
+  "gm": {"model": "gemma4:26b", "temperature": 0.8, "think": false, "num_ctx": 16384},
+  "players": {"model": "gemma4:26b", "temperature": 0.9, "think": false, "num_ctx": 16384},
+  "_num_ctx_note": "Keep GM and player num_ctx identical when they share a model, or Ollama reloads it every turn.",
+  "_gm_alternatives": {
+    "claude_cli": {"provider": "claude_cli", "model": "sonnet", "temperature": 0.8},
+    "anthropic_api": {"provider": "anthropic", "model": "claude-sonnet-5-5", "temperature": 0.8, "max_tokens": 1500},
+    "_note": "To use one, copy it over \"gm\". The anthropic provider reads ANTHROPIC_API_KEY from the environment."
+  },
+
+  "recent_turns": 14,
+  "summary_every": 5,
+  "scene_min_rounds": 3,
+  "max_gm_followups": 3,
+
+  "discord": {
+    "game_parent_channel_id": 0,
+    "host_log_channel_id": 0,
+    "host_user_id": 0,
+    "allowed_systems": ["demo"],
+    "_note": "Channel and user ids from Discord (Developer Mode: right-click, Copy ID). 0 means: the DISCORD_CHANNEL_ID environment variable / direct messages to the host / the application's owner. Leave out allowed_systems to offer every installed game. The bot token is never stored here: run python bot.py --set-token."
+  },
+
+  "systems": {
+    "demo": {
+      "human": null,
+      "transcript_dir": null,
+      "_note": "One section per game, laid over the game's own defaults.json. human: the seat you play (null: all AI). transcript_dir: where transcripts go (null: sessions/ in the home folder)."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Your own settings and play: never part of the project
+config.json
+saves/
+sessions/
+state*.json
+game.log
+.claude-gm/
+.tmp/
+
+# Game plug-ins other than the bundled demo stay on your own machine
+plugins/*
+!plugins/demo/
