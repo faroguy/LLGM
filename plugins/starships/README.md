@@ -28,8 +28,10 @@ Three linked scenarios, each playable on its own. **Rogue Asteroid is a fine sta
   (carrier), U.S.S. Valorous (battleship) and I.S.S. Submission (cruiser), in `characters.json`. Players can take one
   of these, or bring a ship of their own: on Discord, `/character new` and pick Starships in FATE; at the terminal,
   put `"Ship 1"` in the party.
-- **Making a ship:** a High Concept that names its class (Frigate, Destroyer, Cruiser, Battleship or Carrier), up to
-  two more aspects, one skill at +3, two at +2 and three at +1, a stunt or two, and Refresh 3.
+- **Making a ship:** a High Concept that names its class (Frigate, Destroyer, Cruiser, Battleship or Carrier), usually
+  2 or 3 more aspects (they can be added over the first few sessions), one skill at +3, two at +2 and three at +1, and
+  Refresh 3. The first stunt is free; each extra stunt lowers the refresh by 1. Only carriers have Fighters and
+  Bombers.
 - **The enemies** (`enemies.json`): the Royal Nautilus Navy's Instigator and Pummeler, and five Sharks from another
   dimension.
 
@@ -46,7 +48,7 @@ The full digests the models read are in `rules/`.
 - **Range bands:** Far (out of weapons range; detecting is hindered by 2, stealth eased by 2), Long (Weapons hindered;
   craft take 2 rounds), Close (craft take 1 round), Broadside (Weapons eased; point defense can hit a capital ship for
   half its shifts, minimum 1; craft in range at once). Moving between bands uses Engines, usually with no roll.
-- **Fighters, bombers and mines** are pieces of their own. They become ineffective after 2 attacks (Point Defense
+- **Fighters, bombers and mines** belong to carriers only, and are pieces of their own. They become ineffective after 2 attacks (Point Defense
   against them is eased), then return to their carrier, which can spend an action repairing and rearming them.
   Bombers can drop mines to protect their ship.
 - **Hazards:** obscuring (Sensors 2 harder), navigational (Maneuver 2 harder) and destructive (stripped shields, or

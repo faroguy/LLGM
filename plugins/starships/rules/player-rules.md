@@ -21,7 +21,7 @@ You are the **captain of a capital ship**, and the ship is your character: its h
 ## Battle
 - **Range bands:** Far (out of weapons range), Long (weapons hindered), Close, Broadside (weapons eased; point defense can hit capital ships). Moving between bands uses **Engines**, usually with no roll.
 - **Your turn:** one action: attack, launch or rearm craft, create an advantage, overcome something, or move.
-- **Fighters and bombers** fly as their own pieces: launch them, and they reach a target in 2 rounds at Long, 1 at Close, at once at Broadside. A flight that takes 2 attacks comes home to be repaired and rearmed. Bombers can also drop mines to protect your ship.
+- **Fighters and bombers** (carriers only) fly as their own pieces: launch them, and they reach a target in 2 rounds at Long, 1 at Close, at once at Broadside. A flight that takes 2 attacks comes home to be repaired and rearmed. Bombers can also drop mines to protect your ship.
 - **Getting hit:** each shift fills a box: Shields first (4), then Hull (6). Shields recover a box each round they aren't hit. When the boxes can't take a hit, you take **consequences**: lasting damage the enemy can invoke. If you can't soak it, your ship is **adrift**: out of the fight, though it can be recovered and repaired.
 - **Concede** before it comes to that. You withdraw on your terms and gain fate points.
 

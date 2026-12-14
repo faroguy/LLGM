@@ -156,8 +156,10 @@ check("...and can't attack before then", "still 2 round" in out[0])
 eng.round_upkeep(st); eng.round_upkeep(st)
 out = run(st, {"op": "attack", "who": "I.S.S. Unity", "target": "Frigate Shark 1", "skill": "Fighters"})
 check("once they arrive the carrier attacks with its Fighters skill", out[0].startswith("I.S.S. Unity rolls Fighters"), out)
-run(st, {"op": "launch", "who": "Frigate Shark 1", "craft": "Fighters"})
-check("enemy ships can field craft too", "Frigate Shark 1 Fighters" in st["entities"])
+out = run(st, {"op": "launch", "who": "Frigate Shark 1", "craft": "Fighters"})
+check("only carriers have fighters", "Frigate Shark 1 Fighters" not in st["entities"] and "only carriers" in out[0], out)
+out = run(st, {"op": "launch", "who": "U.S.S. Valorous", "craft": "Mines"})
+check("...and bombers, so only carriers drop mines", "U.S.S. Valorous Mines" not in st["entities"], out)
 run(st, {"op": "spawn", "template": "Carrier Shark", "names": ["Carrier Shark 1"], "band": "Broadside"})
 out = run(st, {"op": "launch", "who": "Carrier Shark 1", "craft": "Bombers", "target": "U.S.S. Valorous"})
 check("craft launched at Broadside are in the fight at once", ent(st, "Carrier Shark 1 Bombers")["eta"] == 0, out)
@@ -266,7 +268,8 @@ class ScriptedIO(common.ConsoleIO):
 old_io = common.IO
 io = ScriptedIO(["", "Last Light", "Destroyer", "Old Warhorse", "Rugged Destroyer", "Paint Older Than the Crew", "",
                  "Weapons", "Maneuver", "Point Defense", "Engines", "Crew", "Sensors",
-                 "", "Broadside Specialist", "+2 to Weapons attacks at Broadside range.", ""])
+                 "", "Broadside Specialist", "+2 to Weapons attacks at Broadside range.",
+                 "Ram Plating", "+2 to Engines attacks when ramming.", ""])
 common.set_io(io)
 try:
     ship = library.make("starships", "Ship 1", True, taken={"H.M.S. Stalwart"})
@@ -277,9 +280,11 @@ check("the High Concept must name the class", ship["aspects"][0] == "Rugged Dest
       and any("must include its class" in t for t in io.seen))
 check("one skill at +3, two at +2, three at +1", sorted(ship["skills"].values()) == [1, 1, 1, 2, 2, 3]
       and ship["skills"]["Weapons"] == 3)
-check("at least one stunt, then Refresh 3, Shields 4, Hull 6",
-      ship["stunts"] == {"Broadside Specialist": "+2 to Weapons attacks at Broadside range."}
-      and any("at least one stunt" in t for t in io.seen) and (ship["refresh"], ship["shields"], ship["hull"]) == (3, 4, 6))
+check("at least one stunt; the first is free and a second costs 1 refresh",
+      list(ship["stunts"]) == ["Broadside Specialist", "Ram Plating"]
+      and any("at least one stunt" in t for t in io.seen) and (ship["refresh"], ship["shields"], ship["hull"]) == (2, 4, 6))
+check("aspects beyond the High Concept can wait for later sessions", ship["aspects"] == ["Rugged Destroyer", "Paint Older Than the Crew"])
+check("a destroyer isn't offered Fighters or Bombers", any("aren't offered" in t for t in io.seen))
 check("the summary shows the ship", "Last Light" in library.summary("starships", ship))
 ai = library.make("starships", "Ship 2", False, taken=set(FLEET[:3]))
 check("the AI captains an example ship not already in the party", ai["name"] == "I.S.S. Submission")

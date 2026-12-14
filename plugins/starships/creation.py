@@ -1,6 +1,8 @@
 """Making a ship (Ship Creation): mostly a normal Fate character, except the High Concept must name one of the ship
 classes. A medium-power game, so the best starting skill is +3: one skill at +3, two at +2 and three at +1.
-Then aspects (the ship's history and traditions), and a stunt: something that sets this ship apart.
+Then aspects (the ship's history and traditions: usually 2 or 3 besides the High Concept, and they can be added over
+the first few sessions), and stunts: something that sets this ship apart. The first stunt is free; each extra one
+lowers the ship's refresh by 1. Only carriers have fighters and bombers.
 
 People are asked each step with no time limit. The AI takes one of the four example ships instead of inventing one.
 The result is a sheet in the same form as characters.json.
@@ -40,8 +42,9 @@ SKILLS = {
     "Engineering": "Fix broken systems, overcharge a system, stop ongoing damage (fire, hull breach).",
     "Sensors": "Scan anomalies, point out weaknesses, jam enemy scanners and cut through their jamming.",
 }
-OTHER_ASPECTS = 2  # the example ships have one or two besides their High Concept
-STUNTS = 2         # the example ships have one or two
+OTHER_ASPECTS = 3   # usually 2 or 3 besides the High Concept; they can be added over the first few sessions
+REFRESH, MIN_REFRESH, FREE_STUNTS = 3, 1, 1  # Fate: the first stunt is free, each extra one costs 1 refresh
+CARRIER_ONLY = ("Fighters", "Bombers")  # only carriers have fighters and bombers (and so mines)
 
 
 def glossary():
@@ -83,13 +86,17 @@ def make(seat, human, taken=()):
                 break
             ask.tell(f"The High Concept must include its class, \"{cls}\".")
         aspects = [hc]
-        for i in range(OTHER_ASPECTS):
-            a = ask.text(f"Another aspect{' (optional)' if i else ''}: its history, a tradition, a quirk "
-                         f"(e.g. \"Lots of Duct Tape\"). Leave it blank to skip.", "").strip()
+        ask.tell(f"Now up to {OTHER_ASPECTS} more aspects: its history, its traditions, its quirks (e.g. \"Lots of "
+                 "Duct Tape\"). A ship usually has 2 or 3, but you don't need them all now: you can add them over "
+                 "the first few sessions.")
+        while len(aspects) <= OTHER_ASPECTS:
+            a = ask.text("Another aspect? (leave it blank to stop for now)", "").strip()
             if not a:
                 break
             aspects.append(a)
-        skills, left = {}, list(SKILLS)
+        skills, left = {}, [s for s in SKILLS if cls == "Carrier" or s not in CARRIER_ONLY]
+        if cls != "Carrier":
+            ask.tell("Only carriers have fighters and bombers, so those two skills aren't offered.")
         for rating, count in ((3, 1), (2, 2), (1, 3)):
             for n in range(count):
                 pick = ask.choose(f"Choose a skill at +{rating}" + (f" ({n + 1} of {count})" if count > 1 else "") + ".",
@@ -100,17 +107,20 @@ def make(seat, human, taken=()):
         ask.tell("Stunts are something extra cool that only your ship can do. Talk with your GM about what makes "
                  "sense for its class and role. Examples: Adamantine Plating (\"When you would take 1 damage after "
                  "your shields are down, that damage is nullified\"); Parade Rest (\"When using Command for peaceful "
-                 "purposes, gain a +2 to the roll\").")
-        while len(stunts) < STUNTS:
-            sname = ask.text("Name a stunt." if not stunts else "Name another stunt (optional: leave it blank to skip).",
-                             "").strip()
+                 f"purposes, gain a +2 to the roll\"). The first stunt is free; each one after it lowers your refresh "
+                 f"by 1 (from {REFRESH}, never below {MIN_REFRESH}).")
+        while REFRESH - max(0, len(stunts) - FREE_STUNTS) > MIN_REFRESH or not stunts:
+            sname = ask.text("Name a stunt." if not stunts else
+                             f"Name another stunt? It costs 1 refresh (you'd have "
+                             f"{REFRESH - len(stunts)}). Leave it blank to stop.", "").strip()
             if not sname:
                 if stunts:
                     break
                 ask.tell("Your ship needs at least one stunt.")
                 continue
             stunts[sname] = ask.text(f"What does {sname} do?", "").strip() or sname
-        ship = {"name": name, "class": cls, "aspects": aspects, "skills": skills, "stunts": stunts, "refresh": 3,
+        refresh = REFRESH - max(0, len(stunts) - FREE_STUNTS)
+        ship = {"name": name, "class": cls, "aspects": aspects, "skills": skills, "stunts": stunts, "refresh": refresh,
                 "shields": 4, "hull": 6, "made": datetime.date.today().isoformat()}
         ask.tell("Your ship is ready:\n\n" + summary(ship))
     return ship

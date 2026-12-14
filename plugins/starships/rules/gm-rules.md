@@ -59,8 +59,9 @@ Every enemy ship is at a range band from each of the fleet's ships. **Moving bet
 - **Broadside:** the gunners can wave at each other. **Weapons rolls are eased.** Point defense can hit the opposing capital ship, but **deals half its shifts (minimum 1)**. Fighters and bombers are in range **as soon as they launch**.
 
 ## Fighters, bombers and mines
+- **Only carriers** have fighters and bombers, and so only carriers drop mines.
 - **Separate pieces on the field.** Craft act on the same turn as the ship that launched them. Launch with `launch` (toward a target; the script times their flight by range). Then the carrier attacks with its Fighters or Bombers skill.
-- **Mines:** a ship's bombers can drop mines around it (`launch` with `"craft": "Mines"`). While they last it can defend with Bombers.
+- **Mines:** a carrier's bombers can drop mines around it (`launch` with `"craft": "Mines"`). While they last it can defend with Bombers.
 - **Toughness:** craft and minefields become **ineffective after taking 2 attacks**. **Point Defense attacks against them are eased.** Ineffective craft automatically return to their carrier, which can **spend an action repairing and rearming them** (`rearm`).
 
 ## Hazards

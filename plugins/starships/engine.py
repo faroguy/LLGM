@@ -557,8 +557,9 @@ def cmd_launch(st, c, out):
     if not kind:
         out.append(f"(Launch what? One of: {', '.join(CRAFT)}.)"); return
     e = st["entities"][who]
-    if skill_of(st, who, CRAFT_SKILL[kind])[1] <= 0 and e["kind"] == "pc":
-        out.append(f"({display_name(st, who)} has no {CRAFT_SKILL[kind]} rating to launch {kind.lower()} with.)"); return
+    if sheet(st, who).get("class") != "Carrier":
+        out.append(f"({display_name(st, who)} isn't a carrier: only carriers have fighters and bombers, and their "
+                   f"bombers drop the mines.)"); return
     if e["craft"].get(kind) == "needs repair":
         out.append(f"({display_name(st, who)}'s {kind.lower()} need repairing and rearming first (`rearm`).)"); return
     if craft_of(st, who, kind):
