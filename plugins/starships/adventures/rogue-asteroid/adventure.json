@@ -1,0 +1,10 @@
+{"title": "Rogue Asteroid",
+ "source": "Starships in FATE, scenario 1 of 3. A fine starting point.",
+ "scene_rounds": {"03": 16},
+ "min_rounds": {"01": 1, "04": 1},
+ "milestones": {
+   "rns_revealed": {"text": "The fleet learns the Royal Nautilus Navy is behind the asteroid's turn", "scenes": ["02", "03"]},
+   "asteroid_stopped": {"text": "The asteroid is diverted or destroyed", "scenes": ["03"]},
+   "asteroid_struck": {"text": "The asteroid strikes the planet", "scenes": ["03"], "unless": "asteroid_stopped", "unless_why": "the asteroid was already stopped."}
+ },
+ "scene_gates": {"03": {"any": ["asteroid_stopped", "asteroid_struck"], "why": "the asteroid is still heading for the planet.", "resolve": "the asteroid must be diverted, destroyed, or strike the planet: settle it now.", "max_rounds": 24}}}

@@ -5,7 +5,7 @@ The script owns all mechanics; the GM narrates and issues JSON commands; players
 
 Usage:
   python table.py                   # new game of the configured system, pause after each cycle
-  python table.py --system demo     # pick another system for this run
+  python table.py --system starships  # pick another system for this run
   python table.py --auto 10         # run 10 cycles unattended
   python table.py --resume          # continue from saves/<system>.json
 """

@@ -1,0 +1,6 @@
+{
+  "_note": "Ships this scenario needs beyond the shared enemies.json. Stats kept minimal: it's a ship to rescue, not to fight.",
+  "Science Ship": {"side": "neutral", "class": "Cruiser", "aspects": ["Stranded Science Ship"],
+    "skills": {}, "shields": 4, "hull": 6,
+    "note": "The ship the fleet is sent to rescue. Name it when it appears."}
+}

@@ -1,0 +1,59 @@
+{
+  "_note": "Enemy ships from the author's own games. The Royal Nautilus Navy is a human rival navy; the Sharks are invaders from another dimension. Each has Refresh 3 (enemy invokes come from the GM's pool).",
+
+  "R.N.S. Instigator": {
+    "side": "enemy", "class": "Cruiser",
+    "aspects": ["Sneaky Saboteur Cruiser", "Overloaded Systems"],
+    "skills": {"Systems": 3, "Command": 2, "Sensors": 2, "Engineering": 1, "Maneuver": 1, "Weapons": 1},
+    "shields": 4, "hull": 6,
+    "note": "Royal Nautilus Navy."
+  },
+
+  "R.N.S. Pummeler": {
+    "side": "enemy", "class": "Destroyer",
+    "aspects": ["Hardened Destroyer", "Misaligned Targeting"],
+    "skills": {"Weapons": 3, "Maneuver": 2, "Point Defense": 2, "Command": 1, "Engineering": 1, "Sensors": 1},
+    "shields": 4, "hull": 6,
+    "note": "Royal Nautilus Navy."
+  },
+
+  "Battle Shark": {
+    "side": "enemy", "class": "Battleship",
+    "aspects": ["Bristling Shark Battleship"],
+    "skills": {"Weapons": 3, "Point Defense": 2, "Engineering": 1, "Sensors": 1, "Systems": 1},
+    "shields": 2, "hull": 6,
+    "note": "A Shark: from another dimension. It can't be communicated with, and its name reads only as ???."
+  },
+
+  "Carrier Shark": {
+    "side": "enemy", "class": "Carrier",
+    "aspects": ["Throbbing Shark Carrier"],
+    "skills": {"Fighters": 3, "Bombers": 2, "Command": 1, "Engineering": 1, "Point Defense": 1},
+    "shields": 2, "hull": 6,
+    "note": "A Shark: from another dimension. It can't be communicated with, and its name reads only as ???."
+  },
+
+  "Cruiser Shark": {
+    "side": "enemy", "class": "Cruiser",
+    "aspects": ["Creepy Shark Cruiser"],
+    "skills": {"Systems": 3, "Engineering": 2, "Crew": 1, "Maneuver": 1, "Weapons": 1},
+    "shields": 2, "hull": 6,
+    "note": "A Shark: from another dimension. It can't be communicated with, and its name reads only as ???."
+  },
+
+  "Destroyer Shark": {
+    "side": "enemy", "class": "Destroyer",
+    "aspects": ["Terrifying Alien Destroyer"],
+    "skills": {"Command": 2, "Engineering": 2, "Weapons": 2, "Maneuver": 1, "Point Defense": 1, "Sensors": 1},
+    "shields": 2, "hull": 6,
+    "note": "A Shark: from another dimension. It can't be communicated with, and its name reads only as ???."
+  },
+
+  "Frigate Shark": {
+    "side": "enemy", "class": "Frigate",
+    "aspects": ["Bizarre Alien Frigate"],
+    "skills": {"Engines": 2, "Maneuver": 2, "Weapons": 2, "Command": 1, "Crew": 1, "Point Defense": 1},
+    "shields": 2, "hull": 6,
+    "note": "A Shark: from another dimension. It can't be communicated with, and its name reads only as ???."
+  }
+}

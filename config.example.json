@@ -1,7 +1,7 @@
 {
   "_note": "Copy to config.json in your LLGM home folder (LLGM_HOME, else the project folder) and change what you need. Every key is optional; missing ones take the defaults in llgm/config.py. Keys starting with _ are comments.",
 
-  "system": "demo",
+  "system": "starships",
   "_system_note": "The game played when none is chosen on the command line (python table.py --system <name>).",
 
   "plugin_paths": ["plugins"],
@@ -26,12 +26,12 @@
     "game_parent_channel_id": 0,
     "host_log_channel_id": 0,
     "host_user_id": 0,
-    "allowed_systems": ["demo"],
+    "allowed_systems": ["starships"],
     "_note": "Channel and user ids from Discord (Developer Mode: right-click, Copy ID). 0 means: the DISCORD_CHANNEL_ID environment variable / direct messages to the host / the application's owner. Leave out allowed_systems to offer every installed game. The bot token is never stored here: run python bot.py --set-token."
   },
 
   "systems": {
-    "demo": {
+    "starships": {
       "human": null,
       "transcript_dir": null,
       "_note": "One section per game, laid over the game's own defaults.json. human: the seat you play (null: all AI). transcript_dir: where transcripts go (null: sessions/ in the home folder)."

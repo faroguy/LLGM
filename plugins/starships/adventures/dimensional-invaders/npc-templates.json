@@ -1,0 +1,6 @@
+{
+  "_note": "Stations this scenario needs beyond the shared enemies.json. Stats kept minimal: it's a place to protect, and it can't move.",
+  "Research Station": {"side": "neutral", "class": "Station", "aspects": ["Research Station on the Edge of the Rift"],
+    "skills": {}, "shields": 4, "hull": 6,
+    "note": "The station the fleet must protect. It can't move. Name it when it appears."}
+}

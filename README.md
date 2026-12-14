@@ -8,7 +8,7 @@ commands (roll this, damage that, move to the next scene), and the game's own Py
 character sheets, and saves after every step. Players declare their actions in prose. Because the mechanics are
 code, dice are real dice, a hit point lost stays lost, and a game can be stopped and resumed at any turn.
 
-Each game system is a **plug-in**: a folder with an `engine.py`. The engine ships with a small demo game; the games
+Each game system is a **plug-in**: a folder with an `engine.py`. The engine comes with an example game, Starships in FATE; the games
 you write (or adapt from books you own) live in your own folders, outside this repository.
 
 ## What you need
@@ -28,7 +28,7 @@ python -m venv .venv
 
 ```
 python table.py                      # menus: choose a game and an adventure
-python table.py --system demo        # a particular game
+python table.py --system starships   # a particular game
 python table.py --auto 10            # 10 rounds unattended, then pause
 python table.py --until-end          # all-AI: play to the end of the adventure
 python table.py --resume             # carry on from the last save
@@ -68,7 +68,7 @@ Optional files in the game's folder: `defaults.json` (its settings, under `syste
 lets players make characters outside play declares `CREATION` (see `llgm/library.py`).
 
 Inside a game, import the shared helpers from `llgm.common` (dice, asking players, notices) and `llgm.asking`,
-and your own modules relatively (`from . import data`). `plugins/demo/` is a complete small example.
+and your own modules relatively (`from . import data`). `plugins/starships/` is a complete example, with character creation.
 
 ## The Discord bot
 

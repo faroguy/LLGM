@@ -1,0 +1,14 @@
+{"title": "Dimensional Invaders",
+ "source": "Starships in FATE, scenario 3 of 3.",
+ "scene_rounds": {"03": 18, "04": 12},
+ "min_rounds": {"02": 1},
+ "battle_continues": ["03"],
+ "milestones": {
+   "plan_found": {"text": "The station's scientists work out how to close the rift", "scenes": ["03"]},
+   "carrier_arrived": {"text": "The Shark carrier comes through the rift", "scenes": ["03"]},
+   "rift_closed": {"text": "The rift is closed", "scenes": ["04"]}
+ },
+ "scene_gates": {
+   "03": {"all": ["plan_found"], "why": "the scientists haven't found a way to close the rift yet: the station must hold.", "max_rounds": 26},
+   "04": {"any": ["rift_closed"], "why": "the rift is still open.", "resolve": "the plan succeeds or fails now: settle it.", "max_rounds": 20}
+ }}

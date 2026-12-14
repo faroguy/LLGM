@@ -1,0 +1,11 @@
+{
+  "_note": "This game's own settings; config.json's systems.starships section is laid over them.",
+  "adventure": "rogue-asteroid",
+  "gm_title": "GM",
+  "scene_min_rounds": 2,
+  "party": ["H.M.S. Stalwart", "I.S.S. Unity", "U.S.S. Valorous", "I.S.S. Submission"],
+  "human": null,
+  "_human_note": "The ship played by a person at the keyboard, or null for all-AI. It must be in party; \"Ship 1\" in the party is a seat for a ship of your own.",
+  "personas": {},
+  "_personas_note": "Optional: a ship's name -> how its captain should sound. Left out, the captain's voice comes from the ship's aspects and its Command rating."
+}

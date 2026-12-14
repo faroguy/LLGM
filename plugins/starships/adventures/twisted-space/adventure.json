@@ -1,0 +1,12 @@
+{"title": "Twisted Space",
+ "source": "Starships in FATE, scenario 2 of 3.",
+ "min_rounds": {"01": 1, "04": 1},
+ "milestones": {
+   "scanned_ship": {"text": "A ship of the fleet scanned the science ship, against orders", "scenes": ["01", "02", "03"]},
+   "reached_ship": {"text": "The fleet reaches the science ship inside the twist", "scenes": ["02", "03"]},
+   "ship_rescued": {"text": "The science ship is brought out of the twist", "scenes": ["03"]}
+ },
+ "scene_gates": {
+   "02": {"any": ["reached_ship"], "why": "the fleet hasn't found a way through the twist to the science ship yet.", "max_rounds": 14},
+   "03": {"any": ["ship_rescued"], "why": "the science ship is still trapped in the twist.", "max_rounds": 14}
+ }}

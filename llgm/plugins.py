@@ -5,7 +5,7 @@ these folders, in order; the first folder holding a name wins:
 
   1. LLGM_PLUGIN_PATH, an environment variable: folders separated by os.pathsep (";" on Windows, ":" elsewhere)
   2. "plugin_paths" in config.json: a list of folders, relative ones taken from the config's folder
-  3. if neither names a folder: `plugins/` beside the llgm package (the bundled demo lives there)
+  3. if neither names a folder: `plugins/` beside the llgm package (the bundled example game, starships, lives there)
 
 How a game is imported depends on its folder. If the folder is itself a Python package (it has an `__init__.py`,
 say `mygames/`), games are imported as `<folder>.<name>`, so `mygames.space.engine`; otherwise games are top-level
@@ -78,7 +78,7 @@ def folder(name):
 
 
 def module(name, part="engine"):
-    """Import one of a game's modules: module("demo") is its engine, module("demo", "creation") its creation rules."""
+    """Import one of a game's modules: module("starships") is its engine, module("starships", "creation") its creation rules."""
     _path, prefix, parent = _entry(name)
     if parent not in sys.path:
         sys.path.append(parent)

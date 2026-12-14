@@ -16,4 +16,4 @@ game.log
 
 # Game plug-ins other than the bundled demo stay on your own machine
 plugins/*
-!plugins/demo/
+!plugins/starships/

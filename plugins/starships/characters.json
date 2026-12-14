@@ -1,0 +1,45 @@
+{
+  "_note": "The four example ships from Starships in FATE, ready to play. Players can take one of these or bring their own (/character new). Each has Refresh 3, Shields 4 and Hull 6.",
+
+  "H.M.S. Stalwart": {
+    "name": "H.M.S. Stalwart", "class": "Frigate",
+    "aspects": ["Rugged Frigate", "Seen a Thing or Two", "Lots of Duct Tape"],
+    "skills": {"Maneuver": 3, "Engines": 2, "Weapons": 2, "Sensors": 1, "Crew": 1, "Engineering": 1},
+    "stunts": {
+      "Shake it Off": "When a Consequence happens to the Stalwart, spend a FATE point and make an Engineering roll against a +2. On a success, decrease the type of consequence by one step (a mild consequence goes away completely)."
+    },
+    "refresh": 3, "shields": 4, "hull": 6
+  },
+
+  "I.S.S. Unity": {
+    "name": "I.S.S. Unity", "class": "Carrier",
+    "aspects": ["Solid Carrier", "First in, Last Out", "Core of the Fleet"],
+    "skills": {"Fighters": 3, "Bombers": 2, "Command": 2, "Engines": 1, "Point Defense": 1, "Sensors": 1},
+    "stunts": {
+      "Adamantine Plating": "When you would take 1 damage after your shields are down, that damage is nullified.",
+      "Ace Pilots": "Spend a FATE point to increase the shift of your Fighter attack by 1, with a minimum of 1."
+    },
+    "rules": {"adamantine": true},
+    "refresh": 3, "shields": 4, "hull": 6
+  },
+
+  "U.S.S. Valorous": {
+    "name": "U.S.S. Valorous", "class": "Battleship",
+    "aspects": ["Glorious Battleship", "Form over Function", "Intimidatingly Shiny"],
+    "skills": {"Crew": 3, "Engines": 2, "Command": 2, "Maneuver": 1, "Engineering": 1, "Systems": 1},
+    "stunts": {
+      "Parade Rest": "When using Command for peaceful purposes, gain a +2 to the roll."
+    },
+    "refresh": 3, "shields": 4, "hull": 6
+  },
+
+  "I.S.S. Submission": {
+    "name": "I.S.S. Submission", "class": "Cruiser",
+    "aspects": ["Support Cruiser", "Working Behind the Front Line"],
+    "skills": {"Systems": 3, "Engineering": 2, "Sensors": 2, "Weapons": 1, "Engines": 1, "Crew": 1},
+    "stunts": {
+      "Tractor Beam": "Spend a FATE point and make a Systems check vs. an opponent's Engine Skill. On a success, that opponent may not move until they make a successful Engines check vs. your Active Systems skill, or otherwise disable the Tractor Beam system."
+    },
+    "refresh": 3, "shields": 4, "hull": 6
+  }
+}
