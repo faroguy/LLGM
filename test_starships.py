@@ -259,7 +259,7 @@ class ScriptedIO(common.ConsoleIO):
     def ask_choice(self, question, options, seat=None):
         self.seen.append(question)
         want = self.answers.pop(0)
-        return next(o for o in options if o.split(":")[0] == want)
+        return next((o for o in options if o.split(":")[0] == want), None) or next(o for o in options if o.startswith(want))
 
     def ask_yes_no(self, question, seat=None, default=False):
         return True
@@ -305,6 +305,59 @@ try:
     e3.restore(st)
     check("a resumed game knows the ship", e3.display_name(st, "Ship 1") == "Last Light")
     check("ships go home with their sheets", e3.carry_forward(st)["Ship 1"]["name"] == "Last Light")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+# ---------------------------------------------------------------- milestones
+from starships import advancement  # noqa: E402  (the plug-in folder is on sys.path once loaded)
+
+check("the skill column: no rank holds more skills than the rank below",
+      advancement.column_ok({"A": 3, "B": 2, "C": 2, "D": 1, "E": 1, "F": 1, "G": 1}, 3)
+      and not advancement.column_ok({"A": 3, "B": 2, "C": 2, "D": 2, "E": 1, "F": 1}, 3)
+      and not advancement.column_ok({"A": 4, "B": 2, "C": 1}, 3))
+
+tmp = tempfile.mkdtemp()
+try:
+    e4 = table.load_system("starships", "rogue-asteroid",
+                           {"party": ["H.M.S. Stalwart", "Ship 1"], "human": None, "humans": ["Ship 1"], "roster_dir": tmp,
+                            "chosen": {"Ship 1": {"owner": "123", "name": "Last Light"}}, "owners": {"Ship 1": "123"}})
+    roster.save(tmp, "starships", "123", ship)
+    st = e4.new_state()
+    e4.pre_mission(st)
+    io = ScriptedIO(["Add an aspect", "Scrapper's Luck"])
+    common.set_io(io)
+    try:
+        out = e4.run_commands(st, [{"op": "award_milestone", "level": "minor"}])
+    finally:
+        common.set_io(old_io)
+    built = st["built"]["Ship 1"]
+    check("a minor milestone during play: one change, e.g. an aspect left blank at creation",
+          built["aspects"][-1] == "Scrapper's Luck" and "minor milestone" in out[0], out)
+    io = ScriptedIO(["Nothing this time", "Systems"])
+    common.set_io(io)
+    try:
+        st["ended"] = "the asteroid diverted"
+        back = e4.carry_forward(st)
+    finally:
+        common.set_io(old_io)
+    check("the end of a scenario is a significant milestone: a skill point too", back["Ship 1"]["skills"].get("Systems") == 1
+          and "significant milestone" in st["advancement"][0], st.get("advancement"))
+    check("a raise that breaks the skill column isn't offered", not any("Weapons +3" in t for t in io.seen)
+          and not any("Engines +1 →" in t for t in io.seen))
+    check("it happens once per game", e4.carry_forward(st)["Ship 1"]["skills"]["Systems"] == 1)
+    check("the example ships aren't changed", e4.SHIPS["H.M.S. Stalwart"]["skills"] == eng.SHIPS["H.M.S. Stalwart"]["skills"])
+
+    sheet = dict(back["Ship 1"], stunts=dict(back["Ship 1"]["stunts"]), skills=dict(back["Ship 1"]["skills"]),
+                 aspects=list(back["Ship 1"]["aspects"]))
+    io = ScriptedIO(["Nothing this time", "Command", "Point Blank", "+1 to Weapons at Broadside.", "Veteran Destroyer"])
+    common.set_io(io)
+    try:
+        line = advancement.advance("Ship 1", sheet, "major", True)
+    finally:
+        common.set_io(old_io)
+    check("a major milestone: +1 refresh spent on a new stunt at once, and a new High Concept",
+          sheet["refresh"] == 2 and "Point Blank" in sheet["stunts"] and sheet["aspects"][0] == "Veteran Destroyer", line)
+    check("the AI's ships don't advance", advancement.advance("Ship 2", dict(ai), "major", False) == "")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

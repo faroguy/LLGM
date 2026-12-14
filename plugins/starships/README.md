@@ -32,6 +32,11 @@ Three linked scenarios, each playable on its own. **Rogue Asteroid is a fine sta
   2 or 3 more aspects (they can be added over the first few sessions), one skill at +3, two at +2 and three at +1, and
   Refresh 3. The first stunt is free; each extra stunt lowers the refresh by 1. Only carriers have Fighters and
   Bombers.
+- **Milestones** (Fate Core's advancement): players' own ships get a significant milestone at the end of each
+  scenario and a major one at the end of Dimensional Invaders, which closes the arc. Each player makes their ship's
+  choices privately, and the changes are saved to the ship. The host can award a minor milestone during play, e.g. at
+  the end of a session, with a director's note (`/note Award a minor milestone`). The example ships and the AI's
+  ships stay as written.
 - **The enemies** (`enemies.json`): the Royal Nautilus Navy's Instigator and Pummeler, and five Sharks from another
   dimension.
 

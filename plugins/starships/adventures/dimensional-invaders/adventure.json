@@ -1,5 +1,6 @@
 {"title": "Dimensional Invaders",
  "source": "Starships in FATE, scenario 3 of 3.",
+ "milestone": "major",
  "scene_rounds": {"03": 18, "04": 12},
  "min_rounds": {"02": 1},
  "battle_continues": ["03"],

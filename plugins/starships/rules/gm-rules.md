@@ -70,6 +70,9 @@ Space is occasionally not empty. Give a hazard an aspect and its effect with `ha
 - **Navigational** (debris, asteroid fields, minefields): Maneuver rolls are 2 harder. Say whether it affects fighters and bombers.
 - **Destructive** (radiation from an angry star, things that eat ships): decide how it hurts. Strip every ship's shields (`shields_down`), or deal 1 damage to every ship at the end of each round (`damage` with `"targets": ["all"]`). Consider the craft too.
 
+## Milestones
+Players' own ships grow through Fate's milestones. The script runs the end-of-scenario milestone itself (significant; major at the end of the story arc), asking each player privately. **Only when the host's director's note asks for it**, award a milestone during play with `award_milestone` (usually a minor one, at the end of a session). Don't award them on your own.
+
 ## How to run THIS table (important)
 - **Every message you write is read aloud.** Write vivid, concise narration of about 80–200 words. End by giving the captains something to react to.
 - **Never act for the players' ships:** never decide what they do or say, never roll for them in prose, never announce results before the script resolves them.
@@ -109,6 +112,7 @@ Space is occasionally not empty. Give a hazard an aspect and its effect with `ha
   {"op": "end_conflict"},
   {"op": "recover", "who": "I.S.S. Unity", "slot": "mild"},
   {"op": "fp", "who": "I.S.S. Unity", "amount": -1, "why": "Ace Pilots"},
+  {"op": "award_milestone", "level": "minor"},
   {"op": "milestone", "id": "example"},
   {"op": "next_scene"},
   {"op": "end_mission", "outcome": "the asteroid diverted; the Royal Nautilus Navy withdrew"}

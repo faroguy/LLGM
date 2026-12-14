@@ -119,8 +119,38 @@ def pre_mission(st):
 
 
 def carry_forward(st):
-    """Ships come home repaired: their sheets go back to their owners unchanged."""
+    """Ships come home repaired, with the scenario's milestone: significant at the end of each scenario, major at the
+    end of a story arc (adventure.json "milestone"). Their sheets then go back to their owners."""
+    if st.get("ended") and not st.get("end_milestone_done"):
+        level = ADV.meta.get("milestone", "significant")
+        lines = award(st, level)
+        st["end_milestone_done"] = True
+        st.setdefault("advancement", []).extend(lines)
     return {seat: dict(ship) for seat, ship in st.get("built", {}).items()}
+
+
+def award(st, level, only=None):
+    """A milestone for the players' own ships (people only: the example ships and the AI's ships stay as written)."""
+    from . import advancement
+    lines = []
+    for seat, ship in st.get("built", {}).items():
+        if only and seat != only:
+            continue
+        line = advancement.advance(seat, ship, level, is_human(CFG, seat))
+        if line:
+            SHIPS[seat] = ship
+            lines.append(line)
+    return lines
+
+
+def cmd_award_milestone(st, c, out):
+    """The host (through a director's note) awards a milestone during play, e.g. a minor one at the end of a session."""
+    level = str(c.get("level", "minor")).lower()
+    if level not in ("minor", "significant", "major"):
+        out.append("(Milestone levels: minor, significant, major.)"); return
+    only = find(st, c["who"]) if c.get("who") else None
+    lines = award(st, level, only)
+    out.extend(lines or [f"(No player's own ship to advance: the example ships and the AI's ships stay as written.)"])
 
 
 # ---------------------------------------------------------------- state
@@ -829,7 +859,7 @@ def run_commands(st, cmds):
     ops = {"roll": cmd_roll, "attack": cmd_attack, "launch": cmd_launch, "rearm": cmd_rearm, "range": cmd_range,
            "compel": cmd_compel, "contest": cmd_contest, "aspect": cmd_aspect, "hazard": cmd_hazard,
            "damage": cmd_damage, "shields_down": cmd_shields_down, "system": cmd_system, "repair": cmd_repair,
-           "concede": cmd_concede, "recover": cmd_recover, "downgrade": cmd_downgrade, "fp": cmd_fp,
+           "concede": cmd_concede, "recover": cmd_recover, "downgrade": cmd_downgrade, "fp": cmd_fp, "award_milestone": cmd_award_milestone,
            "start_conflict": cmd_start_conflict}
     for c in cmds:
         op = c.get("op")
